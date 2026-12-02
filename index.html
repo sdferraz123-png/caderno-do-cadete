@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caderno do Cadete</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: disciplinado, direto, de instrução militar — sem enfeite.
+   IDEA: a pasta de instrução com abas de fichário; cada aba é uma seção do estudo.
+   PICTURE: a própria ferramenta — matérias, materiais, questões e o simulado com cronômetro.
+   COLOUR and TYPE: azul-petróleo dominante, cáqui de apoio, vermelho de destaque; Barlow Condensed + Barlow.
+   LAYOUT: faixa de título com abas que se encaixam na página; uma coluna no celular, duas no desktop. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f2ec,#0c1316);--card:light-dark(#fff,#142025);--ink:light-dark(#13201f,#e7ecea);
+--mute:light-dark(#5a6663,#9aa9a6);--line:light-dark(#dcdbd0,#26363c);
+--pri:#0e3b43;--pri2:light-dark(#0e5560,#6cc0cb);--acc:#c8203a;--kha:#c9b88a;
+--ok:light-dark(#1d7449,#62cf95);--bad:light-dark(#b8243a,#ff7686);
+--okbg:light-dark(#e2f2e8,#11301f);--badbg:light-dark(#fbe3e6,#3b161b);--selbg:light-dark(#e6f0f1,#16323a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,5vw,40px)}h3{font-size:22px}
+.top{background:var(--pri);color:#fff;padding:20px max(5vw,16px) 0}
+.brand{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 20px;flex-wrap:wrap;max-width:1240px;margin:auto}
+h1{font-size:clamp(34px,7vw,52px)}
+.brand p{margin:4px 0 0;color:#bcd4d7;font-size:15px}
+.sync{font-size:13px;color:#d7e5e6;display:flex;gap:7px;align-items:center}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--kha)}
+nav{display:flex;gap:4px;overflow-x:auto;margin:18px auto 0;max-width:1240px;scrollbar-width:none}
+nav a{flex:none;color:#cfe1e3;text-decoration:none;padding:12px 18px 10px;font:700 18px 'Barlow Condensed',sans-serif;border-radius:12px 12px 0 0;background:rgba(255,255,255,.07)}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a:focus-visible{outline:2px solid var(--kha);outline-offset:-3px}
+main{max-width:1240px;margin:auto}
+.band{padding:clamp(22px,4vw,44px) max(5vw,16px)}
+.band.alt{border-top:1px solid var(--line)}
+.head{margin-bottom:18px}.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sub,.mute{color:var(--mute)}.sub{margin:6px 0 0;max-width:62ch}.mute{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+label{display:grid;gap:5px;font-weight:600;font-size:14px}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{resize:vertical}
+input[type=file]{padding:8px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
+.btn{font:700 16px Barlow,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:transparent}.btn.danger{color:var(--bad)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1 1 220px;width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+.chip{border:1px dashed var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px Barlow;cursor:pointer;min-height:38px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:18px}
+.mcard{text-align:left;display:grid;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);font:inherit;cursor:pointer;min-height:84px}
+.mcard b{font:700 21px 'Barlow Condensed'}.mcard span{color:var(--mute);font-size:14px}
+.mcard.on{border-color:var(--pri2);box-shadow:0 0 0 2px var(--pri2) inset;background:var(--selbg)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+.card h3{margin-bottom:12px}.card form,.stackf{display:grid;gap:12px}
+.mlist{list-style:none;margin:0;padding:0}
+.mlist li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.mlist li:first-child{border-top:0}.mlist li>div:first-child{display:grid}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.empty{color:var(--mute);padding:18px;border:1px dashed var(--line);border-radius:12px;margin:12px 0 0}
+.status{min-height:1.5em;color:var(--mute);margin:10px 0 0;font-size:15px}
+.status.busy::before{content:"";display:inline-block;width:12px;height:12px;border:2px solid var(--pri2);border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-1px;animation:spin .8s linear infinite}
+.status.err{color:var(--bad)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.status.busy::before{animation:none}}
+.sec{margin:30px 0 10px}
+details.res{margin-top:10px;padding:0}
+details.res summary{cursor:pointer;padding:14px 18px;display:grid;gap:2px;list-style:none}
+details.res summary::-webkit-details-marker{display:none}
+details.res[open] summary{border-bottom:1px solid var(--line)}
+details.res .md,details.res .acts{padding:4px 18px 16px}
+.md{max-width:75ch}.md h3,.md h4,.md h5{font-family:'Barlow Condensed';margin:18px 0 6px;font-size:21px}
+.md h5{font-size:18px}.md ul,.md ol{padding-left:22px;margin:6px 0}.md li{margin:3px 0}.md li.sub{margin-left:18px;list-style:circle}
+.md p{margin:8px 0}.md strong{color:var(--pri2)}
+.out{margin-top:14px}
+.lrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.lrow>div:first-child{display:grid}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.qtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.score{font-weight:700;color:var(--pri2)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.qh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qh .n{width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.tag{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.en{margin:10px 0 12px;font-size:17px;white-space:pre-line}
+.opts{display:grid;gap:8px}.opts.row2{grid-template-columns:1fr 1fr}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;font:16px/1.4 Barlow;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
+.opt .lt{flex:none;width:26px;height:26px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--pri2);background:var(--selbg);box-shadow:0 0 0 1px var(--pri2) inset}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .lt{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .lt{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:15px}
+.fb p{margin:4px 0 0}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}.fb.blank{background:var(--selbg)}
+.fb.ok b{color:var(--ok)}.fb.bad b{color:var(--bad)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.ck{display:flex;align-items:center;gap:8px;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;background:var(--bg);cursor:pointer}
+.ck input{width:18px;height:18px;min-height:0;margin:0}
+.ck.off{opacity:.5}
+.sbar{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+#tmr{font:700 30px 'Barlow Condensed';font-variant-numeric:tabular-nums;white-space:nowrap}#tmr.low{color:var(--acc)}
+.big{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end}
+.nota{font:700 clamp(64px,14vw,110px)/.9 'Barlow Condensed';color:var(--pri2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:700 34px 'Barlow Condensed';font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:14px}
+.bars{display:grid;gap:12px}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.brow .bar{grid-column:1/-1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri2);border-radius:6px}.bar i.lo{background:var(--acc)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+pre.txt{white-space:pre-wrap;max-height:420px;overflow:auto;font:14px/1.5 Barlow;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--pri);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+#toast.on{opacity:1}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.opts.row2{grid-template-columns:1fr}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div><h1>Caderno do Cadete</h1><p>Seus materiais, resumos, questões e simulados num lugar só.</p></div>
+    <div class="sync" id="sync"><i></i><span>Carregando…</span></div>
+  </div>
+  <nav id="nav">
+    <a href="#materias" data-t="materias">Matérias</a>
+    <a href="#resumos" data-t="resumos">Resumos</a>
+    <a href="#questoes" data-t="questoes">Questões</a>
+    <a href="#simulado" data-t="simulado">Simulado</a>
+    <a href="#desempenho" data-t="desempenho">Desempenho</a>
+  </nav>
+</header>
+<main id="view"><section class="band"><p class="status busy">Abrindo seu caderno…</p></section></main>
+<div id="toast" role="status"></div>
+<script type="module">
+/* =====================================================================
+   CONFIGURAÇÃO — troque pelos dados do SEU projeto Firebase (ver README)
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "COLE_AQUI",
+  authDomain: "SEU-PROJETO.firebaseapp.com",
+  projectId: "SEU-PROJETO",
+  storageBucket: "SEU-PROJETO.firebasestorage.app",
+  messagingSenderId: "000000000000",
+  appId: "COLE_AQUI"
+};
+const RECAPTCHA_SITE_KEY = "COLE_AQUI_A_CHAVE_DO_RECAPTCHA_ENTERPRISE";
+const MODELO_GEMINI = "gemini-3.5-flash"; // troque se o console listar outro modelo gratuito
+/* ===================================================================== */
+const FB='https://www.gstatic.com/firebasejs/13.1.0/';
+const {initializeApp}=await import(FB+'firebase-app.js');
+const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut}=await import(FB+'firebase-auth.js');
+const {getFirestore,doc,setDoc,getDoc,deleteDoc,collection,query,where,getDocs}=await import(FB+'firebase-firestore.js');
+const {initializeAppCheck,ReCaptchaEnterpriseProvider}=await import(FB+'firebase-app-check.js');
+const {getAI,getGenerativeModel,GoogleAIBackend}=await import(FB+'firebase-ai.js');
+const fbApp=initializeApp(firebaseConfig);
+if(location.hostname==='localhost'||location.hostname==='127.0.0.1')self.FIREBASE_APPCHECK_DEBUG_TOKEN=true;
+try{initializeAppCheck(fbApp,{provider:new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('App Check',e)}
+const auth=getAuth(fbApp),fdb=getFirestore(fbApp);
+const fai=getAI(fbApp,{backend:new GoogleAIBackend()});
+const mTexto=getGenerativeModel(fai,{model:MODELO_GEMINI});
+const mJSON=getGenerativeModel(fai,{model:MODELO_GEMINI,generationConfig:{responseMimeType:'application/json'}});
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmtD=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'2-digit'});
+const pages=c=>'~'+Math.max(1,Math.round(c/2800))+' pág.';
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+const TL={me:'Múltipla escolha',ce:'Certo / Errado',vf:'Verdadeiro / Falso',mix:'Misto'};
+const L='ABCDEFG';
+const EST={
+ esquema:{n:'Esquematizado',p:'Faça um resumo ESQUEMATIZADO em tópicos hierárquicos. Destaque em **negrito** conceitos-chave, prazos, números, artigos de lei, competências e exceções. Termine com a seção "## Pontos que mais caem em prova" (5 a 10 itens).'},
+ detalhado:{n:'Detalhado',p:'Faça um resumo EXPLICATIVO e completo, organizado em seções com títulos, preservando definições, classificações, exceções e exemplos. Destaque em **negrito** os termos-chave.'},
+ revisao:{n:'Revisão relâmpago',p:'Faça uma REVISÃO RELÂMPAGO para a véspera da prova: no máximo 15 tópicos curtos com o essencial para memorizar e, ao final, "## Pegadinhas" com 5 confusões comuns de prova sobre este conteúdo.'},
+ lei:{n:'Foco na legislação',p:'Faça um resumo com FOCO NA LEGISLAÇÃO: para cada lei, artigo ou dispositivo citado, uma linha "- **Dispositivo** — o que determina", incluindo prazos, penas, competências e exceções. Se o material não tiver legislação, faça um resumo esquematizado.'}
+};
+const S={materias:[],mats:[],resumos:[],lotes:[],sims:[],stats:{},cur:null,sel:{},pre:null,sim:null,busy:false,ready:false};
+const QZ={},textCache={};
+let base=null;
+
+/* ---------- armazenamento (Firestore: users/<uid>/itens/<chave>) ---------- */
+const ref=k=>doc(fdb,base,k);
+const store={
+ async put(k,o){await setDoc(ref(k),o)},
+ async get(k){const s=await getDoc(ref(k));return s.exists()?s.data():null},
+ async del(k){await deleteDoc(ref(k))},
+ async list(kind){const s=await getDocs(query(collection(fdb,base),where('kind','==',kind)));return s.docs.map(d=>({...d.data(),_k:d.id}))}
+};
+const saveMaterias=()=>store.put('materias',{kind:'cfg',list:S.materias});
+let stT=null,stBusy=false,stDirty=false;
+function bump(mid,ok){if(!mid)return;const s=S.stats[mid]||(S.stats[mid]={a:0,t:0});s.t++;if(ok)s.a++;stDirty=true;clearTimeout(stT);stT=setTimeout(flushStats,1500)}
+async function flushStats(){if(stBusy||!stDirty)return;stBusy=true;stDirty=false;try{await store.put('stats',{kind:'cfg',por:S.stats})}catch(e){}stBusy=false;if(stDirty)flushStats()}
+
+/* ---------- utilidades de interface ---------- */
+const matName=id=>S.materias.find(m=>m.id===id)?.nome||'—';
+const matsOf=id=>S.mats.filter(m=>m.materia===id);
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+function stat(el,msg,kind){if(!el)return;el.textContent=msg||'';el.className='status'+(kind?' '+kind:'')}
+function armed(b){if(b.dataset.arm)return true;b.dataset.arm='1';const t=b.textContent;b.textContent='Toque de novo para confirmar';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t}},3500);return false}
+function setSync(t){$('#sync span').textContent=t}
+const optsMat=sel=>S.materias.map(m=>`<option value="${esc(m.id)}"${m.id===sel?' selected':''}>${esc(m.nome)}</option>`).join('');
+const optsMt=(mid,sel)=>`<option value="all">Todos os materiais da matéria</option>`+matsOf(mid).map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.titulo)}</option>`).join('');
+const curMid=()=>{const m=S.sel.materia;return S.materias.some(x=>x.id===m)?m:S.materias[0]?.id};
+
+function md(src){
+ const lines=esc(src).split('\n');let h='',list=null,para=[];
+ const inl=s=>s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>');
+ const fp=()=>{if(para.length){h+='<p>'+inl(para.join(' '))+'</p>';para=[]}};
+ const cl=()=>{if(list){h+='</'+list+'>';list=null}};
+ for(const raw of lines){const l=raw.trim();let m;const sub=/^\s{2,}/.test(raw)?' class="sub"':'';
+  if(!l){fp();cl();continue}
+  if(m=l.match(/^(#{1,4})\s+(.*)/)){fp();cl();const lv=Math.min(m[1].length+2,5);h+=`<h${lv}>${inl(m[2])}</h${lv}>`;continue}
+  if(m=l.match(/^[-*•]\s+(.*)/)){fp();if(list!=='ul'){cl();h+='<ul>';list='ul'}h+=`<li${sub}>${inl(m[1])}</li>`;continue}
+  if(m=l.match(/^\d+[.)]\s+(.*)/)){fp();if(list!=='ol'){cl();h+='<ol>';list='ol'}h+=`<li${sub}>${inl(m[1])}</li>`;continue}
+  if(/^[-_*]{3,}$/.test(l)){fp();cl();h+='<hr>';continue}
+  cl();para.push(l)}
+ fp();cl();return h}
+
+/* ---------- IA ---------- */
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+async function ai(prompt,onText,extra={}){
+ const model=extra.json?mJSON:mTexto;let parts=prompt;
+ if(extra.images?.length){parts=[prompt];for(const im of extra.images)parts.push({inlineData:{mimeType:im.type||'image/jpeg',data:await b64(im)}})}
+ try{const r=await model.generateContentStream(parts);let t='';
+  for await(const c of r.stream){try{t+=c.text()}catch(e){}if(onText)onText(t)}
+  if(!t)throw new Error('A IA não devolveu texto (o conteúdo pode ter sido bloqueado). Tente outro trecho.');return t}
+ catch(e){const m=String(e?.message||e);
+  throw new Error(/429|quota|exhausted|rate/i.test(m)?'Limite gratuito da IA atingido. Aguarde um minuto (ou até amanhã, se for o limite diário) e tente de novo.':/app.?check|attestation|403|permission/i.test(m)?'A IA recusou o acesso: confira o App Check e o reCAPTCHA (seção 5 do README).':/not found|404|model/i.test(m)?`Modelo "${MODELO_GEMINI}" indisponível. Troque MODELO_GEMINI no início do index.html.`:m)}}
+
+function pick(t,max){if(t.length<=max)return t;const n=4,w=Math.floor(max/n),seg=Math.floor(t.length/n),out=[];
+ for(let i=0;i<n;i++){const st=i*seg+Math.floor(Math.random()*Math.max(1,seg-w));out.push(t.slice(st,st+w))}return out.join('\n[…]\n')}
+function splitText(t,size){const out=[];let i=0;while(i<t.length){let e=Math.min(t.length,i+size);if(e<t.length){const b=t.lastIndexOf('\n\n',e);if(b>i+size*.6)e=b}out.push(t.slice(i,e));i=e}return out}
+function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Resposta sem JSON');return JSON.parse(t.slice(a,b+1))}
+function norm(q){
+ if(!q||typeof q.enunciado!=='string'||!q.enunciado.trim())return null;const t=String(q.tipo||'').toLowerCase().trim();
+ if(t==='me'){const al=(Array.isArray(q.alternativas)?q.alternativas:[]).map(x=>String(x).replace(/^\s*\(?[A-Ea-e][).:\-–]\s+/,'').trim()).filter(Boolean);
+  let c=typeof q.correta==='string'&&/^[A-Ea-e]$/.test(q.correta.trim())?L.indexOf(q.correta.trim().toUpperCase()):Number(q.correta);
+  if(al.length<2||!(c>=0&&c<al.length))return null;
+  const idx=al.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  return{tipo:'me',enunciado:q.enunciado.trim(),alternativas:idx.map(i=>al[i]),correta:idx.indexOf(c),explicacao:String(q.explicacao||'')}}
+ if(t==='ce'||t==='vf'){let g=q.gabarito;if(typeof g==='string')g=/^(c|v|true|certo|verdadeir)/i.test(g.trim());if(typeof g!=='boolean')return null;
+  return{tipo:t,enunciado:q.enunciado.trim(),gabarito:g,explicacao:String(q.explicacao||'')}}
+ return null}
+async function askQ(ctx,c,dif,nome,avoid){
+ const linhas=[c.me&&`- ${c.me} de múltipla escolha (5 alternativas, apenas uma correta; distratores plausíveis)`,
+  c.ce&&`- ${c.ce} de Certo/Errado no estilo Cebraspe: uma afirmação para o candidato julgar; cerca de metade ERRADAS, com erros sutis (troca de prazo, número, competência, exceção, palavra absoluta como "sempre"/"nunca")`,
+  c.vf&&`- ${c.vf} de Verdadeiro/Falso: afirmações curtas, cerca de metade falsas`].filter(Boolean).join('\n');
+ const p=`Você é examinador de concursos e instrutor de um curso de formação da Polícia Militar do Paraná. Crie questões de prova para um cadete estudar, baseadas EXCLUSIVAMENTE no material abaixo (matéria: ${nome}).
+
+Quantidades exatas:
+${linhas}
+
+Dificuldade: ${dif}.
+Regras: espalhe as questões por todo o material; cobre conceitos, detalhes literais (números, prazos, artigos, competências) e, quando o material permitir, aplicação a situações práticas do serviço policial militar. Não escreva "segundo o texto" ou "o material" no enunciado. Cada questão traz uma explicação curta que justifica o gabarito com base no material; na explicação não se refira às alternativas por letra. Nas alternativas, não escreva as letras (A, B…).${avoid?`\nNão repita estes assuntos já cobertos: ${avoid}`:''}
+Responda APENAS com JSON válido, sem texto antes ou depois, neste formato:
+{"questoes":[{"tipo":"me","enunciado":"...","alternativas":["...","...","...","...","..."],"correta":0,"explicacao":"..."},{"tipo":"ce","enunciado":"...","gabarito":true,"explicacao":"..."},{"tipo":"vf","enunciado":"...","gabarito":false,"explicacao":"..."}]}
+
+MATERIAL:
+"""
+${ctx}
+"""`;
+ for(let tent=0;tent<2;tent++){try{const j=parseJSON(await ai(p,null,{json:true}));const qs=(j.questoes||[]).map(norm).filter(Boolean);if(qs.length)return qs}catch(e){if(tent||!/JSON|Unexpected|token/i.test(e.message))throw e}}
+ throw new Error('A IA não devolveu questões válidas. Tente de novo.')}
+async function getText(m){
+ if(textCache[m.id])return textCache[m.id];let t='';
+ for(let p=0;p<m.parts;p++){const d=await store.get(`c_${m.id}_${p}`);t+=d?.text||''}
+ return textCache[m.id]=t}
+async function genQ(mid,mt,counts,dif,prog){
+ const mats=mt==='all'?matsOf(mid):matsOf(mid).filter(x=>x.id===mt);
+ if(!mats.length)throw new Error(`"${matName(mid)}" ainda não tem materiais.`);
+ let full='';for(const m of mats)full+=`\n\n### ${m.titulo}\n`+await getText(m);
+ const types=[...Array(counts.me||0).fill('me'),...Array(counts.ce||0).fill('ce'),...Array(counts.vf||0).fill('vf')];
+ const out=[],nb=Math.ceil(types.length/15);
+ for(let b=0;b<types.length;b+=15){const c={me:0,ce:0,vf:0};types.slice(b,b+15).forEach(t=>c[t]++);
+  prog?.(`Gerando questões de ${matName(mid)}${nb>1?` (lote ${b/15+1} de ${nb})`:''}…`);
+  const avoid=out.slice(-30).map(q=>q.enunciado.slice(0,60)).join(' | ');
+  const qs=await askQ(pick(full,42000),c,dif,matName(mid),avoid);qs.forEach(q=>q.materia=mid);out.push(...qs)}
+ return out}
+const split=(n,k)=>Array.from({length:k},(_,i)=>Math.floor(n/k)+(i<n%k?1:0));
+
+/* ---------- leitura de arquivos ---------- */
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDFW='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',MAM='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Não consegui carregar o leitor de arquivos. Verifique a internet.'));document.head.appendChild(s)});
+async function extract(f,prog){
+ const n=f.name.toLowerCase();
+ if(n.endsWith('.pdf')){if(!window.pdfjsLib){prog('Carregando leitor de PDF…');await loadScript(PDFJS);await loadScript(PDFW)}
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;const out=[];
+  for(let p=1;p<=doc.numPages;p++){const c=await(await doc.getPage(p)).getTextContent();out.push(c.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join(''));if(p%5===0||p===doc.numPages)prog(`Lendo "${f.name}": página ${p} de ${doc.numPages}`)}
+  return out.join('\n\n')}
+ if(n.endsWith('.docx')){if(!window.mammoth){prog('Carregando leitor de Word…');await loadScript(MAM)}return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+ if(n.endsWith('.doc'))throw new Error(`"${f.name}" é .doc antigo: salve como .docx ou PDF.`);
+ return await f.text()}
+async function shrink(f){try{const bmp=await createImageBitmap(f);const k=Math.min(1,1800/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}}
+async function transcribe(imgs,prog){
+ const out=[];for(let i=0;i<imgs.length;i++){prog(`Lendo foto ${i+1} de ${imgs.length}…`);
+  out.push(await ai('Transcreva fielmente todo o texto desta página de material de estudo, em português, mantendo títulos, listas e numeração de artigos. Responda apenas com a transcrição.',null,{images:[await shrink(imgs[i])]}))}
+ return out.join('\n\n')}
+const clean=t=>t.replace(/\r/g,'').replace(/\u0000/g,'').replace(/[ \t]+\n/g,'\n').replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+async function saveMat(mid,titulo,text){
+ text=clean(text);const id=rid(),CH=90000,parts=Math.max(1,Math.ceil(text.length/CH));
+ for(let p=0;p<parts;p++)await store.put(`c_${id}_${p}`,{kind:'chunk',text:text.slice(p*CH,(p+1)*CH)});
+ const meta={kind:'mat',id,materia:mid,titulo:titulo.slice(0,120),chars:text.length,parts,criado:Date.now()};
+ await store.put('m_'+id,meta);S.mats.unshift({...meta,_k:'m_'+id});textCache[id]=text}
+async function delMat(m){for(let p=0;p<m.parts;p++)await store.del(`c_${m.id}_${p}`);await store.del(m._k);S.mats=S.mats.filter(x=>x!==m);delete textCache[m.id]}
+
+/* ---------- questões (cartões) ---------- */
+function newQuiz(qs,mode,ans){const id='z'+rid();QZ[id]={qs,ans:ans||qs.map(()=>null),mode,done:false};return id}
+const corrOf=q=>q.tipo==='me'?q.correta:(q.gabarito?1:0);
+function cardHTML(id,i){
+ const z=QZ[id],q=z.qs[i],a=z.ans[i],show=z.done||(z.mode==='treino'&&a!=null),corr=corrOf(q);
+ const opts=q.tipo==='me'?q.alternativas.map((t,k)=>[k,L[k],t]):q.tipo==='ce'?[[1,'C','Certo'],[0,'E','Errado']]:[[1,'V','Verdadeiro'],[0,'F','Falso']];
+ const ob=opts.map(([v,l,t])=>{let c='opt';if(a===v)c+=' sel';if(show&&v===corr)c+=' right';if(show&&a===v&&v!==corr)c+=' wrong';
+  return`<button class="${c}" data-qz="${id}" data-i="${i}" data-v="${v}"${show?' disabled':''}><span class="lt">${l}</span><span>${esc(t)}</span></button>`}).join('');
+ let fb='';if(show){const ok=a===corr,g=q.tipo==='me'?L[corr]:q.tipo==='ce'?(corr?'Certo':'Errado'):(corr?'Verdadeiro':'Falso');
+  fb=`<div class="fb ${a==null?'blank':ok?'ok':'bad'}"><b>${a==null?'Em branco':ok?'Acertou':'Errou'}</b> · Gabarito: ${g}${q.explicacao?`<p>${esc(q.explicacao)}</p>`:''}</div>`}
+ return`<article class="q" id="${id}_${i}"><div class="qh"><span class="n">${i+1}</span><span class="tag">${TL[q.tipo]}</span>${q.materia?`<span class="mute">${esc(matName(q.materia))}</span>`:''}</div><p class="en">${esc(q.enunciado)}</p><div class="opts${q.tipo==='me'?'':' row2'}">${ob}</div>${fb}</article>`}
+function mountQuiz(el,id,title){if(!el)return;const z=QZ[id];el.innerHTML=`<div class="quiz">${title?`<div class="qtop"><h3>${esc(title)}</h3><span class="score" id="${id}s"></span></div>`:''}${z.qs.map((_,i)=>cardHTML(id,i)).join('')}</div>`;updScore(id)}
+function updScore(id){const z=QZ[id],n=z.ans.filter(x=>x!=null).length;
+ if(z.mode==='treino'){const ok=z.qs.filter((q,i)=>z.ans[i]!=null&&z.ans[i]===corrOf(q)).length;const e=$('#'+id+'s');if(e)e.textContent=`${ok} acertos em ${n} respondidas de ${z.qs.length}`}
+ else{const e=$('#cnt');if(e)e.textContent=`${n} de ${z.qs.length} respondidas`}}
+
+/* ---------- telas ---------- */
+const V={};
+const noMat=t=>`<section class="band"><div class="head"><h2>${t}</h2></div><p class="empty">Cadastre uma matéria e adicione materiais primeiro. <a href="#materias">Ir para Matérias</a></p></section>`;
+V.materias=()=>{
+ const sug=['Direito Penal Militar','Direito Constitucional','Direito Administrativo','Legislação Institucional PMPR','Direitos Humanos','Processo Penal Militar','Polícia Comunitária','Técnicas Policiais'].filter(n=>!S.materias.some(m=>m.nome===n));
+ let h=`<section class="band"><div class="head"><h2>Matérias</h2><p class="sub">Cadastre as disciplinas do curso e guarde dentro de cada uma os materiais de estudo: apostilas em PDF, Word, fotos de páginas ou texto colado.</p></div>
+ <form id="fMat" class="row"><input id="nMat" placeholder="Nome da matéria" maxlength="80" aria-label="Nome da matéria"><button class="btn pri">Adicionar matéria</button></form>
+ ${sug.length?`<div class="chips"><span class="mute">Sugestões:</span>${sug.map(n=>`<button class="chip" data-sug="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''}`;
+ h+=S.materias.length?`<div class="grid">${S.materias.map(m=>{const n=matsOf(m.id).length,st=S.stats[m.id];return`<button class="mcard${S.cur===m.id?' on':''}" data-cur="${esc(m.id)}"><b>${esc(m.nome)}</b><span>${n} ${n===1?'material':'materiais'}${st?.t?` · ${Math.round(st.a/st.t*100)}% de acerto`:''}</span></button>`}).join('')}</div>`
+  :`<p class="empty">Nenhuma matéria ainda. Escreva o nome acima ou toque numa sugestão.</p>`;
+ h+='</section>';
+ const m=S.materias.find(x=>x.id===S.cur);if(!m)return h;
+ const list=matsOf(m.id);
+ return h+`<section class="band alt" id="painel"><div class="head between"><h2>${esc(m.nome)}</h2><button class="btn ghost danger sm" data-delmat="${esc(m.id)}">Excluir matéria</button></div>
+ <div class="two"><div class="card"><h3>Adicionar material</h3><form id="fAdd">
+  <label>Título<input id="aTit" placeholder="Ex.: Apostila — Unidade 2" maxlength="120"></label>
+  <label>Arquivo: PDF, Word (.docx), .txt ou fotos das páginas<input type="file" id="aFile" accept=".pdf,.docx,.doc,.txt,.md,image/*" multiple></label>
+  <label>ou cole o texto<textarea id="aTxt" rows="6" placeholder="Cole aqui o conteúdo da apostila, lei, slides…"></textarea></label>
+  <button class="btn pri" id="aBtn">Salvar material</button><p class="status" id="aSt"></p></form></div>
+ <div class="card"><h3>Materiais (${list.length})</h3>${list.length?`<ul class="mlist">${list.map(x=>`<li><div><b>${esc(x.titulo)}</b><span class="mute">${pages(x.chars)} · ${fmtD(x.criado)}</span></div><div class="acts"><button class="btn sm" data-go="resumos" data-mt="${esc(x.id)}">Resumir</button><button class="btn sm" data-go="questoes" data-mt="${esc(x.id)}">Questões</button><button class="btn sm ghost" data-ver="${esc(x.id)}">Ver</button><button class="btn sm ghost danger" data-del="${esc(x.id)}">Excluir</button></div></li>`).join('')}</ul>`:'<p class="empty">Nenhum material nesta matéria ainda.</p>'}<div id="verBox"></div></div></div></section>`};
+
+const resCard=r=>`<details class="res card"><summary><b>${esc(r.titulo)}</b><span class="mute">${esc(EST[r.estilo]?.n||'')} · ${fmtD(r.criado)}</span></summary><div class="md">${md(r.text)}</div><div class="acts"><button class="btn sm" data-copy="${esc(r._k)}">Copiar texto</button><button class="btn sm ghost danger" data-delres="${esc(r._k)}">Excluir</button></div></details>`;
+const resList=mid=>{const l=S.resumos.filter(r=>r.materia===mid);return`<h3 class="sec">Resumos salvos · ${esc(matName(mid))} (${l.length})</h3>${l.length?l.map(resCard).join(''):'<p class="empty">Nenhum resumo salvo para esta matéria.</p>'}`};
+V.resumos=()=>{
+ if(!S.materias.length)return noMat('Resumos');
+ const p=S.pre||{};S.pre=null;const mid=p.materia||curMid();S.sel.materia=mid;
+ return`<section class="band"><div class="head"><h2>Resumos</h2><p class="sub">Gerados a partir dos materiais que você cadastrou. Ficam salvos aqui para revisar depois.</p></div>
+ <div class="card form"><label>Matéria<select id="rMat" data-msel>${optsMat(mid)}</select></label><label>Material<select id="rMt">${optsMt(mid,p.material)}</select></label>
+ <label>Estilo<select id="rEst">${Object.entries(EST).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></label><button class="btn pri" id="gRes">Gerar resumo</button></div>
+ <p class="status" id="rSt"></p><div id="rOut" class="out"></div><div id="resList">${resList(mid)}</div></section>`};
+
+const loteList=mid=>{const l=S.lotes.filter(r=>r.materia===mid);return`<h3 class="sec">Listas salvas · ${esc(matName(mid))} (${l.length})</h3>${l.length?`<div class="card">${l.map(x=>`<div class="lrow"><div><b>${esc(x.titulo)}</b><span class="mute">${x.qs.length} questões · ${esc(x.dif)} · ${fmtD(x.criado)}</span></div><div class="acts"><button class="btn sm" data-lote="${esc(x._k)}">Resolver de novo</button><button class="btn sm ghost danger" data-dellote="${esc(x._k)}">Excluir</button></div></div>`).join('')}</div>`:'<p class="empty">Nenhuma lista salva para esta matéria.</p>'}`};
+V.questoes=()=>{
+ if(!S.materias.length)return noMat('Questões');
+ const p=S.pre||{};S.pre=null;const mid=p.materia||curMid();S.sel.materia=mid;
+ return`<section class="band"><div class="head"><h2>Questões</h2><p class="sub">Treino com correção na hora e explicação de cada gabarito. Cada lista gerada fica salva.</p></div>
+ <div class="card form"><label>Matéria<select id="qMat" data-msel>${optsMat(mid)}</select></label><label>Material<select id="qMt">${optsMt(mid,p.material)}</select></label>
+ <label>Tipo<select id="qTipo"><option value="me">Múltipla escolha</option><option value="ce">Certo / Errado (Cebraspe)</option><option value="vf">Verdadeiro / Falso</option><option value="mix">Misto</option></select></label>
+ <label>Quantidade<select id="qN">${[5,10,15,20,30].map(n=>`<option${n===10?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Dificuldade<select id="qDif"><option>fácil</option><option selected>média</option><option>difícil</option></select></label><button class="btn pri" id="gQ">Gerar questões</button></div>
+ <p class="status" id="qSt"></p><div id="qOut"></div><div id="loteList">${loteList(mid)}</div></section>`};
+
+V.simulado=()=>{
+ const s=S.sim;
+ if(s&&!s.fim)return`<section class="band"><div class="sbar"><span id="tmr">--:--</span><span id="cnt" class="mute"></span><button class="btn pri" id="fimSim">Finalizar e corrigir</button></div><div id="exam"></div></section>`;
+ if(s&&s.fim){const r=s.res,nota=r.total?r.a/r.total*10:0,ceT=r.ce.c+r.ce.e+r.ce.b;
+  return`<section class="band"><div class="head between"><h2>Resultado do simulado</h2><button class="btn" id="novoSim">Novo simulado</button></div>
+  <div class="big"><div><div class="nota">${nota.toFixed(1).replace('.',',')}</div><span class="mute">nota de 0 a 10</span></div></div>
+  <div class="kpis"><div class="kpi"><b>${r.a}</b><span>acertos de ${r.total}</span></div><div class="kpi"><b>${r.e}</b><span>erros</span></div><div class="kpi"><b>${r.b}</b><span>em branco</span></div><div class="kpi"><b>${mmss(r.dur)}</b><span>tempo de prova</span></div>
+  ${ceT?`<div class="kpi"><b>${r.ce.c-r.ce.e}</b><span>líquido Certo/Errado (${r.ce.c} certas − ${r.ce.e} erradas, regra Cebraspe)</span></div>`:''}</div>
+  <h3 class="sec">Por matéria</h3><div class="card bars">${Object.entries(r.pm).map(([k,v])=>{const pc=v.t?Math.round(v.a/v.t*100):0;return`<div class="brow"><span>${esc(matName(k))}</span><span class="num">${v.a}/${v.t} · ${pc}%</span><div class="bar"><i class="${pc<60?'lo':''}" style="width:${pc}%"></i></div></div>`}).join('')}</div>
+  <h3 class="sec">Correção comentada</h3><div id="rev"></div></section>`}
+ const com=S.materias.filter(m=>matsOf(m.id).length);
+ if(!com.length)return noMat('Simulado');
+ return`<section class="band"><div class="head"><h2>Simulado</h2><p class="sub">Prova inédita gerada dos seus materiais, com cronômetro. O gabarito só aparece quando você finalizar.</p></div>
+ <div class="card stackf"><div><b>Matérias</b><div class="checks" style="margin-top:8px">${S.materias.map(m=>{const ok=matsOf(m.id).length;return`<label class="ck${ok?'':' off'}"><input type="checkbox" name="sm" value="${esc(m.id)}"${ok?' checked':' disabled'}>${esc(m.nome)}</label>`}).join('')}</div></div>
+ <div><b>Tipos de questão</b><div class="checks" style="margin-top:8px"><label class="ck"><input type="checkbox" name="st" value="me" checked>Múltipla escolha</label><label class="ck"><input type="checkbox" name="st" value="ce" checked>Certo / Errado</label><label class="ck"><input type="checkbox" name="st" value="vf">Verdadeiro / Falso</label></div></div>
+ <div class="form"><label>Número de questões<select id="sN">${[10,20,30,40,50,60].map(n=>`<option${n===20?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Tempo (minutos, 0 = livre)<input id="sT" type="number" min="0" max="600" value="60" inputmode="numeric"></label>
+ <label>Dificuldade<select id="sDif"><option>fácil</option><option selected>média</option><option>difícil</option></select></label>
+ <button class="btn pri" id="gSim">Montar simulado</button></div><p class="status" id="sSt"></p></div></section>`};
+
+V.desempenho=()=>{
+ const tot=Object.values(S.stats).reduce((s,x)=>({a:s.a+x.a,t:s.t+x.t}),{a:0,t:0});
+ const best=S.sims.reduce((m,x)=>Math.max(m,x.total?x.a/x.total*10:0),0);
+ const rows=S.materias.map(m=>({m,s:S.stats[m.id]})).filter(x=>x.s?.t).map(x=>({...x,pc:Math.round(x.s.a/x.s.t*100)})).sort((a,b)=>a.pc-b.pc);
+ return`<section class="band"><div class="head"><h2>Desempenho</h2><p class="sub">Soma do treino de questões e dos simulados. As matérias mais fracas aparecem primeiro.</p></div>
+ <div class="kpis"><div class="kpi"><b>${tot.t}</b><span>questões respondidas</span></div><div class="kpi"><b>${tot.t?Math.round(tot.a/tot.t*100)+'%':'—'}</b><span>aproveitamento geral</span></div><div class="kpi"><b>${S.sims.length}</b><span>simulados feitos</span></div><div class="kpi"><b>${S.sims.length?best.toFixed(1).replace('.',','):'—'}</b><span>melhor nota</span></div></div>
+ <h3 class="sec">Aproveitamento por matéria</h3>${rows.length?`<div class="card bars">${rows.map(x=>`<div class="brow"><span>${esc(x.m.nome)}</span><span class="num">${x.s.a}/${x.s.t} · ${x.pc}%</span><div class="bar"><i class="${x.pc<60?'lo':''}" style="width:${x.pc}%"></i></div></div>`).join('')}</div>`:'<p class="empty">Responda questões ou faça um simulado para ver seu aproveitamento.</p>'}
+ <h3 class="sec">Histórico de simulados</h3>${S.sims.length?`<table class="stack"><thead><tr><th>Data</th><th>Matérias</th><th>Nota</th><th>Acertos</th><th></th></tr></thead><tbody>${S.sims.map(x=>`<tr><td>${fmtD(x.criado)}</td><td>${esc((x.materias||[]).map(matName).join(', '))}</td><td class="num">${(x.total?x.a/x.total*10:0).toFixed(1).replace('.',',')}</td><td class="num">${x.a}/${x.total}</td><td><div class="acts"><button class="btn sm" data-rev="${esc(x._k)}">Revisar</button><button class="btn sm ghost danger" data-delsim="${esc(x._k)}">Excluir</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Nenhum simulado feito ainda.</p>'}</section>`};
+
+function render(){
+ let v=location.hash.slice(1);if(!V[v])v='materias';
+ $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===v));
+ if(!S.ready)return;
+ $('#view').innerHTML=V[v]();
+ if(v==='simulado'&&S.sim){S.sim.fim?mountQuiz($('#rev'),S.sim.qid):mountQuiz($('#exam'),S.sim.qid);updScore(S.sim.qid);tick()}}
+
+/* ---------- ações ---------- */
+async function addMateria(nome){nome=nome.trim();if(!nome)return;if(S.materias.some(m=>m.nome.toLowerCase()===nome.toLowerCase()))return toast('Essa matéria já existe');
+ const m={id:rid(),nome:nome.slice(0,80)};S.materias.push(m);S.cur=m.id;try{await saveMaterias()}catch(e){toast('Não foi possível salvar')}render();$('#painel')?.scrollIntoView({behavior:'smooth'})}
+async function salvarMaterial(){
+ if(S.busy)return;const el=$('#aSt'),tit=$('#aTit').value.trim(),files=[...$('#aFile').files],txt=$('#aTxt').value.trim();
+ if(!files.length&&!txt)return stat(el,'Escolha um arquivo ou cole um texto.','err');
+ S.busy=true;$('#aBtn').disabled=true;const prog=m=>stat(el,m,'busy');
+ try{const items=[];if(txt)items.push({titulo:tit||'Texto colado '+fmtD(Date.now()),text:txt});
+  const imgs=files.filter(f=>f.type.startsWith('image/')),docs=files.filter(f=>!f.type.startsWith('image/'));
+  for(const f of docs){const t=await extract(f,prog);if(clean(t).length<40)throw new Error(`Não encontrei texto em "${f.name}". Se for um PDF escaneado, envie fotos das páginas.`);items.push({titulo:(docs.length===1&&!txt&&tit)||f.name.replace(/\.[^.]+$/,''),text:t})}
+  if(imgs.length)items.push({titulo:(!txt&&!docs.length&&tit)||'Fotos '+fmtD(Date.now()),text:await transcribe(imgs,prog)});
+  for(const it of items){prog(`Salvando "${it.titulo}"…`);await saveMat(S.cur,it.titulo,it.text)}
+  S.busy=false;render();toast(items.length>1?`${items.length} materiais salvos`:'Material salvo')}
+ catch(e){S.busy=false;stat(el,e.message||'Erro ao salvar.','err');const b=$('#aBtn');if(b)b.disabled=false}}
+async function gerarResumo(btn){
+ if(S.busy)return;const mid=$('#rMat').value,mt=$('#rMt').value,est=$('#rEst').value,el=$('#rSt'),out=$('#rOut');
+ const mats=mt==='all'?matsOf(mid):matsOf(mid).filter(x=>x.id===mt);if(!mats.length)return stat(el,'Esta matéria ainda não tem materiais.','err');
+ S.busy=true;btn.disabled=true;
+ try{const secs=[];for(const m of mats){stat(el,`Abrindo "${m.titulo}"…`,'busy');const parts=splitText(await getText(m),45000);parts.forEach((t,i)=>secs.push({m,t,i,n:parts.length}))}
+  let acc='';const box=document.createElement('div');box.className='card md';out.replaceChildren(box);
+  for(let k=0;k<secs.length;k++){const s=secs[k];stat(el,`Resumindo ${secs.length>1?`parte ${k+1} de ${secs.length}`:''}…`,'busy');
+   const head=mats.length>1||s.n>1?`# ${s.m.titulo}${s.n>1?` (parte ${s.i+1}/${s.n})`:''}\n\n`:'';
+   const p=`Você é instrutor de um curso de formação da Polícia Militar do Paraná e prepara material de estudo para um cadete. ${EST[est].p}\nUse somente o conteúdo do material; não invente nada. Formate em Markdown simples (## títulos, - listas, **negrito**), sem tabelas. Escreva em português do Brasil.\n\nMATERIAL ("${s.m.titulo}"${s.n>1?`, parte ${s.i+1} de ${s.n}`:''}):\n"""\n${s.t}\n"""`;
+   const r=await ai(p,t=>{box.innerHTML=md(acc+head+t)});acc+=head+r.trim()+'\n\n'}
+  box.innerHTML=md(acc);
+  const titulo=mt==='all'?`${matName(mid)} — todos os materiais`:mats[0].titulo;
+  const doc={kind:'resumo',materia:mid,material:mt,estilo:est,titulo,text:acc.slice(0,200000),criado:Date.now()},k='r_'+rid();
+  await store.put(k,doc);S.resumos.unshift({...doc,_k:k});$('#resList').innerHTML=resList(mid);stat(el,'Resumo pronto e salvo na lista abaixo.')}
+ catch(e){stat(el,e.message,'err')}S.busy=false;btn.disabled=false}
+async function gerarQuestoes(btn){
+ if(S.busy)return;const mid=$('#qMat').value,mt=$('#qMt').value,tipo=$('#qTipo').value,n=+$('#qN').value,dif=$('#qDif').value,el=$('#qSt');
+ const c=tipo==='mix'?(([a,b,d])=>({me:a,ce:b,vf:d}))(split(n,3)):{me:0,ce:0,vf:0,[tipo]:n};
+ S.busy=true;btn.disabled=true;
+ try{const qs=await genQ(mid,mt,c,dif,m=>stat(el,m,'busy'));
+  const titulo=`${TL[tipo]} · ${mt==='all'?'todos os materiais':matsOf(mid).find(x=>x.id===mt)?.titulo||''}`;
+  const doc={kind:'lote',materia:mid,material:mt,titulo,dif,qs,criado:Date.now()},k='q_'+rid();
+  try{await store.put(k,doc);S.lotes.unshift({...doc,_k:k});$('#loteList').innerHTML=loteList(mid)}catch(e){}
+  stat(el,`${qs.length} questões prontas. Responda abaixo.`);mountQuiz($('#qOut'),newQuiz(qs,'treino'),titulo)}
+ catch(e){stat(el,e.message,'err')}S.busy=false;btn.disabled=false}
+async function montarSim(btn){
+ if(S.busy)return;const el=$('#sSt'),mids=$$('input[name=sm]:checked').map(x=>x.value),tipos=$$('input[name=st]:checked').map(x=>x.value);
+ if(!mids.length)return stat(el,'Marque ao menos uma matéria.','err');if(!tipos.length)return stat(el,'Marque ao menos um tipo de questão.','err');
+ const total=+$('#sN').value,lim=Math.max(0,+$('#sT').value||0),dif=$('#sDif').value;
+ S.busy=true;btn.disabled=true;
+ try{const all=[],per=split(total,mids.length);
+  for(let i=0;i<mids.length;i++){if(!per[i])continue;const t=split(per[i],tipos.length),c={me:0,ce:0,vf:0};tipos.forEach((x,j)=>c[x]=t[j]);
+   all.push(...await genQ(mids[i],'all',c,dif,m=>stat(el,`${m} (matéria ${i+1} de ${mids.length})`,'busy')))}
+  S.sim={qid:newQuiz(all,'sim'),materias:mids,dif,limit:lim,ini:Date.now(),fim:null};S.busy=false;render();scrollTo(0,0)}
+ catch(e){stat(el,e.message,'err');S.busy=false;btn.disabled=false}}
+async function finalizar(){
+ const s=S.sim;if(!s||s.fim)return;const z=QZ[s.qid];z.done=true;s.fim=Date.now();
+ let a=0,e=0,b=0;const ce={c:0,e:0,b:0},pm={};
+ z.qs.forEach((q,i)=>{const v=z.ans[i],r=pm[q.materia]||(pm[q.materia]={a:0,t:0});r.t++;
+  if(v==null){b++;if(q.tipo==='ce')ce.b++;return}const ok=v===corrOf(q);if(ok){a++;r.a++}else e++;if(q.tipo==='ce')ok?ce.c++:ce.e++;bump(q.materia,ok)});
+ s.res={a,e,b,ce,pm,total:z.qs.length,dur:s.fim-s.ini};
+ const doc={kind:'sim',criado:s.fim,materias:s.materias,dif:s.dif,...s.res,qs:z.qs,ans:z.ans},k='s_'+rid();
+ render();scrollTo(0,0);
+ try{await store.put(k,doc);S.sims.unshift({...doc,_k:k})}catch(err){toast('Não foi possível salvar o resultado')}}
+function tick(){const s=S.sim;if(!s||s.fim)return;const el=$('#tmr'),pass=Date.now()-s.ini;
+ if(s.limit){const r=s.limit*60000-pass;if(r<=0){toast('Tempo esgotado');finalizar();return}if(el){el.textContent=mmss(r);el.classList.toggle('low',r<300000)}}else if(el)el.textContent=mmss(pass)}
+setInterval(tick,1000);
+
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fMat'){addMateria($('#nMat').value)}else if(e.target.id==='fAdd')salvarMaterial()});
+document.addEventListener('change',e=>{if(e.target.matches('[data-msel]')){S.sel.materia=e.target.value;render()}});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.qz){const z=QZ[d.qz],i=+d.i,v=+d.v;if(!z||z.done)return;
+  if(z.mode==='treino'){if(z.ans[i]!=null)return;z.ans[i]=v;bump(z.qs[i].materia,v===corrOf(z.qs[i]))}else z.ans[i]=z.ans[i]===v?null:v;
+  const card=$('#'+d.qz+'_'+i);if(card)card.outerHTML=cardHTML(d.qz,i);updScore(d.qz);return}
+ if(d.sug)return addMateria(d.sug);
+ if(d.cur){S.cur=S.cur===d.cur?null:d.cur;render();if(S.cur)$('#painel')?.scrollIntoView({behavior:'smooth'});return}
+ if(d.go){const m=S.mats.find(x=>x.id===d.mt);S.pre={materia:m.materia,material:m.id};S.sel.materia=m.materia;location.hash=d.go;return}
+ if(d.ver){const m=S.mats.find(x=>x.id===d.ver),box=$('#verBox');box.innerHTML='<p class="status busy">Abrindo…</p>';const t=await getText(m);
+  box.innerHTML=`<div class="between" style="margin-top:14px"><b>${esc(m.titulo)}</b><button class="btn sm ghost" data-fechar>Fechar</button></div><pre class="txt"></pre>${t.length>40000?'<p class="mute">Mostrando o início do texto.</p>':''}`;$('pre.txt',box).textContent=t.slice(0,40000);return}
+ if('fechar'in d){$('#verBox').innerHTML='';return}
+ if(d.del){if(!armed(b))return;const m=S.mats.find(x=>x.id===d.del);b.disabled=true;try{await delMat(m);toast('Material excluído')}catch(e){toast('Falha ao excluir')}render();return}
+ if(d.delmat){if(!armed(b))return;b.disabled=true;const id=d.delmat;
+  try{for(const m of matsOf(id))await delMat(m);for(const r of S.resumos.filter(x=>x.materia===id))await store.del(r._k);for(const r of S.lotes.filter(x=>x.materia===id))await store.del(r._k);
+   S.resumos=S.resumos.filter(x=>x.materia!==id);S.lotes=S.lotes.filter(x=>x.materia!==id);S.materias=S.materias.filter(x=>x.id!==id);delete S.stats[id];stDirty=true;flushStats();await saveMaterias();S.cur=null;toast('Matéria excluída')}catch(e){toast('Falha ao excluir')}render();return}
+ if(b.id==='gRes')return gerarResumo(b);
+ if(b.id==='gQ')return gerarQuestoes(b);
+ if(b.id==='gSim')return montarSim(b);
+ if(b.id==='fimSim'){const z=QZ[S.sim.qid],falta=z.ans.filter(x=>x==null).length;if(falta&&!b.dataset.arm){b.dataset.arm='1';b.textContent=`${falta} em branco — toque de novo`;return}return finalizar()}
+ if(b.id==='novoSim'){S.sim=null;render();return}
+ if(d.copy){const r=S.resumos.find(x=>x._k===d.copy);try{await navigator.clipboard.writeText(r.text);toast('Resumo copiado')}catch(e){toast('Não foi possível copiar')}return}
+ if(d.delres){if(!armed(b))return;await store.del(d.delres).catch(()=>{});S.resumos=S.resumos.filter(x=>x._k!==d.delres);$('#resList').innerHTML=resList($('#rMat').value);return}
+ if(d.dellote){if(!armed(b))return;await store.del(d.dellote).catch(()=>{});S.lotes=S.lotes.filter(x=>x._k!==d.dellote);$('#loteList').innerHTML=loteList($('#qMat').value);return}
+ if(d.lote){const l=S.lotes.find(x=>x._k===d.lote);mountQuiz($('#qOut'),newQuiz(l.qs,'treino'),l.titulo);stat($('#qSt'),'');$('#qOut').scrollIntoView({behavior:'smooth'});return}
+ if(d.rev){const x=S.sims.find(y=>y._k===d.rev),id=newQuiz(x.qs,'sim',[...x.ans]);QZ[id].done=true;
+  S.sim={qid:id,materias:x.materias,ini:x.criado-x.dur,fim:x.criado,res:{a:x.a,e:x.e,b:x.b,ce:x.ce,pm:x.pm,total:x.total,dur:x.dur}};
+  if(location.hash==='#simulado')render();else location.hash='simulado';scrollTo(0,0);return}
+ if(d.delsim){if(!armed(b))return;await store.del(d.delsim).catch(()=>{});S.sims=S.sims.filter(x=>x._k!==d.delsim);render();return}
+});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+/* ---------- login e carga inicial ---------- */
+function telaLogin(msg){S.ready=false;$('#nav').hidden=true;setSync('Desconectado');
+ $('#view').innerHTML=`<section class="band"><div class="card" style="max-width:520px"><h2>Entrar</h2><p class="sub">Entre com sua conta Google. Seus materiais ficam guardados no seu banco Firebase, visíveis só para você.</p><button class="btn pri" id="login" style="margin-top:14px">Entrar com Google</button><p class="status${msg?' err':''}">${esc(msg||'')}</p></div></section>`}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('#login')){const p=new GoogleAuthProvider();
+  try{await signInWithPopup(auth,p)}catch(err){if(/popup-blocked|operation-not-supported/i.test(err?.code||''))return signInWithRedirect(auth,p);telaLogin(/unauthorized-domain/.test(err?.code||'')?'Este endereço não está autorizado no Firebase (Authentication › Configurações › Domínios autorizados).':'Não foi possível entrar: '+(err?.code||err?.message))}}
+ if(e.target.closest('#sair')){await signOut(auth);location.hash='';}
+});
+async function carregar(user){
+ base=`users/${user.uid}/itens`;$('#nav').hidden=false;
+ const srt=a=>a.sort((x,y)=>(y.criado||0)-(x.criado||0));
+ try{const cfg=await store.get('materias');S.materias=Array.isArray(cfg?.list)?cfg.list.map(m=>({...m})):[];
+  const st=await store.get('stats');S.stats=JSON.parse(JSON.stringify(st?.por||{}));
+  const[a,b,c,d]=await Promise.all(['mat','resumo','lote','sim'].map(k=>store.list(k)));S.mats=srt(a);S.resumos=srt(b);S.lotes=srt(c);S.sims=srt(d)}
+ catch(e){toast('Falha ao carregar os dados');console.error(e)}
+ $('#sync').innerHTML=`<i></i><span>${esc(user.email||'Conectado')}</span><button class="btn sm ghost" id="sair" style="color:#fff;border-color:rgba(255,255,255,.35)">Sair</button>`;
+ S.ready=true;render()}
+onAuthStateChanged(auth,u=>{if(u)carregar(u);else telaLogin()});
+}
+</script>
+</body>
+</html>
