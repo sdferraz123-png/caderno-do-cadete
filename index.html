@@ -55,6 +55,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--pri2);outline-offse
 .btn{font:700 15px 'Plus Jakarta Sans',sans-serif;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:11px 18px;min-height:46px;cursor:pointer;transition:transform .1s,filter .15s,background .15s}
 .btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.98)}
 .btn.pri{background:linear-gradient(135deg,#4f8cff,#3b6ff0);border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(79,140,255,.32)}
+.btn.drive{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f2937;border-color:#fff}.btn.drive svg{width:20px;height:18px}
 .btn.ghost{background:transparent}.btn.danger{color:var(--bad)}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:13px;border-radius:10px}
 .btn:disabled{opacity:.55;cursor:wait}
@@ -209,6 +210,9 @@ const firebaseConfig = {
 };
 const RECAPTCHA_SITE_KEY = "6LcluD0uAAAAAKgi-03bCxN524dtueKpgzENXO48";
 const MODELO_GEMINI = "gemini-3.5-flash"; // troque se o console listar outro modelo gratuito
+const GOOGLE_CLIENT_ID = "603545034123-coisqei0cqk02k9736bufn9b9q6j96fq.apps.googleusercontent.com";
+const PICKER_API_KEY = "AIzaSyC-E67TF0aWnTklzB6HjEK8QLc1X0pvfOE";
+const PROJECT_NUMBER = "603545034123";
 /* ===================================================================== */
 const FB='https://www.gstatic.com/firebasejs/13.1.0/';
 const {initializeApp}=await import(FB+'firebase-app.js');
@@ -291,7 +295,7 @@ async function ai(prompt,onText,extra={}){
   for await(const c of r.stream){try{t+=c.text()}catch(e){}if(onText)onText(t)}
   if(!t)throw new Error('A IA não devolveu texto (o conteúdo pode ter sido bloqueado). Tente outro trecho.');return t}
  catch(e){const m=String(e?.message||e);
-  throw new Error(/429|quota|exhausted|rate/i.test(m)?'Limite gratuito da IA atingido. Aguarde um minuto (ou até amanhã, se for o limite diário) e tente de novo.':/app.?check|attestation|403|permission/i.test(m)?'A IA recusou o acesso: confira o App Check e o reCAPTCHA (seção 5 do README).':/not found|404|model/i.test(m)?`Modelo "${MODELO_GEMINI}" indisponível. Troque MODELO_GEMINI no início do index.html.`:m)}}
+  throw new Error(/429|quota|exhausted|rate/i.test(m)?'Limite gratuito da IA atingido. Aguarde um minuto (ou até amanhã, se for o limite diário) e tente de novo.':/app.?check|attestation|403|permission/i.test(m)?'A IA recusou o acesso ('+m.slice(0,160)+').':/not found|404|model/i.test(m)?`Modelo "${MODELO_GEMINI}" indisponível. Troque MODELO_GEMINI no início do index.html.`:m)}}
 
 function pick(t,max){if(t.length<=max)return t;const n=4,w=Math.floor(max/n),seg=Math.floor(t.length/n),out=[];
  for(let i=0;i<n;i++){const st=i*seg+Math.floor(Math.random()*Math.max(1,seg-w));out.push(t.slice(st,st+w))}return out.join('\n[…]\n')}
@@ -349,12 +353,12 @@ const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Não consegui carregar o leitor de arquivos. Verifique a internet.'));document.head.appendChild(s)});
 async function extract(f,prog){
  const n=f.name.toLowerCase();
- if(n.endsWith('.pdf')){if(!window.pdfjsLib){prog('Carregando leitor de PDF…');await loadScript(PDFJS);await loadScript(PDFW)}
+ if(n.endsWith('.pdf')||f.type==='application/pdf'){if(!window.pdfjsLib){prog('Carregando leitor de PDF…');await loadScript(PDFJS);await loadScript(PDFW)}
   pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;
   const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;const out=[];
   for(let p=1;p<=doc.numPages;p++){const c=await(await doc.getPage(p)).getTextContent();out.push(c.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join(''));if(p%5===0||p===doc.numPages)prog(`Lendo "${f.name}": página ${p} de ${doc.numPages}`)}
   return out.join('\n\n')}
- if(n.endsWith('.docx')){if(!window.mammoth){prog('Carregando leitor de Word…');await loadScript(MAM)}return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+ if(n.endsWith('.docx')||f.type==='application/vnd.openxmlformats-officedocument.wordprocessingml.document'){if(!window.mammoth){prog('Carregando leitor de Word…');await loadScript(MAM)}return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
  if(n.endsWith('.doc'))throw new Error(`"${f.name}" é .doc antigo: salve como .docx ou PDF.`);
  return await f.text()}
 async function shrink(f){try{const bmp=await createImageBitmap(f);const k=Math.min(1,1800/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}}
@@ -363,6 +367,46 @@ async function transcribe(imgs,prog){
   out.push(await ai('Transcreva fielmente todo o texto desta página de material de estudo, em português, mantendo títulos, listas e numeração de artigos. Responda apenas com a transcrição.',null,{images:[await shrink(imgs[i])]}))}
  return out.join('\n\n')}
 const clean=t=>t.replace(/\r/g,'').replace(/\u0000/g,'').replace(/[ \t]+\n/g,'\n').replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+/* ---------- Google Drive ---------- */
+const GSI='https://accounts.google.com/gsi/client',GAPI='https://apis.google.com/js/api.js';
+let driveToken=null,driveExp=0;
+function preloadDrive(){if(!window.google?.accounts?.oauth2)loadScript(GSI).catch(()=>{});if(!window.gapi)loadScript(GAPI).then(()=>gapi.load('picker',()=>{})).catch(()=>{})}
+function driveAuth(){
+ if(driveToken&&Date.now()<driveExp-60000)return Promise.resolve(driveToken);
+ if(!window.google?.accounts?.oauth2)return Promise.reject(new Error('O Google Drive ainda está carregando. Tente de novo em alguns segundos.'));
+ return new Promise((res,rej)=>{const tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',hint:auth.currentUser?.email||'',
+  callback:r=>{if(r.error)return rej(new Error('Acesso ao Drive não autorizado.'));driveToken=r.access_token;driveExp=Date.now()+(+r.expires_in||3600)*1000;res(driveToken)},
+  error_callback:e=>rej(new Error(e?.type==='popup_closed'?'A janela do Google foi fechada antes de autorizar.':'Não foi possível abrir a janela do Google. Libere pop-ups para este site.'))});
+  tc.requestAccessToken({prompt:''})})}
+async function drivePick(token){
+ if(!window.google?.picker){if(!window.gapi)await loadScript(GAPI);await new Promise(r=>gapi.load('picker',r))}
+ return new Promise(res=>{const mimes=['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.google-apps.document','application/vnd.google-apps.presentation','text/plain','text/markdown','image/jpeg','image/png','image/webp','image/heic'].join(',');
+  const view=new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes(mimes).setIncludeFolders(true).setSelectFolderEnabled(false);
+  new google.picker.PickerBuilder().addView(view).enableFeature(google.picker.Feature.MULTISELECT_ENABLED).setOAuthToken(token).setDeveloperKey(PICKER_API_KEY).setAppId(PROJECT_NUMBER).setLocale('pt-BR').setTitle('Escolha os materiais')
+   .setCallback(d=>{if(d.action===google.picker.Action.PICKED)res(d.docs||[]);else if(d.action===google.picker.Action.CANCEL)res([])}).build().setVisible(true)})}
+async function driveFile(d,token,prog){
+ const name=d.name||'arquivo',mt=d.mimeType||'',H={Authorization:'Bearer '+token};prog(`Baixando "${name}" do Drive…`);
+ if(mt.startsWith('application/vnd.google-apps.')){const r=await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(d.id)}/export?mimeType=text/plain`,{headers:H});
+  if(!r.ok)throw new Error(`Não consegui exportar "${name}" do Drive (erro ${r.status}).`);return{name,text:await r.text()}}
+ const r=await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(d.id)}?alt=media&supportsAllDrives=true`,{headers:H});
+ if(!r.ok)throw new Error(`Não consegui baixar "${name}" do Drive (erro ${r.status}).`);
+ const b=await r.blob();return{file:new File([b],name,{type:mt||b.type})}}
+async function importarDrive(btn){
+ if(S.busy)return;const el=$('#aSt'),prog=m=>stat(el,m,'busy');
+ let tokenP;try{tokenP=driveAuth()}catch(e){tokenP=Promise.reject(e)}
+ S.busy=true;btn.disabled=true;
+ try{prog('Conectando ao Google Drive…');const token=await tokenP;stat(el,'');
+  const docs=await drivePick(token);if(!docs.length){stat(el,'Nenhum arquivo escolhido.');return}
+  const tit=$('#aTit')?.value.trim(),one=docs.length===1,imgs=[];let n=0;
+  for(const d of docs){const r=await driveFile(d,token,prog);
+   if(r.text!=null){if(clean(r.text).length<40)throw new Error(`"${r.name}" está vazio.`);prog(`Salvando "${r.name}"…`);await saveMat(S.cur,(one&&tit)||r.name,r.text);n++;continue}
+   const f=r.file;if(f.type.startsWith('image/')){imgs.push(f);continue}
+   const t=await extract(f,prog);if(clean(t).length<40)throw new Error(`Não encontrei texto em "${f.name}". Se for PDF escaneado, escolha fotos das páginas.`);
+   prog(`Salvando "${f.name}"…`);await saveMat(S.cur,(one&&tit)||f.name.replace(/\.[^.]+$/,''),t);n++}
+  if(imgs.length){const t=await transcribe(imgs,prog);await saveMat(S.cur,tit||'Fotos do Drive '+fmtD(Date.now()),t);n++}
+  S.busy=false;render();toast(n>1?`${n} materiais importados do Drive`:'Material importado do Drive')}
+ catch(e){stat($('#aSt'),e.message||'Falha ao importar do Drive.','err')}
+ finally{S.busy=false;const b=$('#drvBtn');if(b)b.disabled=false}}
 async function saveMat(mid,titulo,text){
  text=clean(text);const id=rid(),CH=90000,parts=Math.max(1,Math.ceil(text.length/CH));
  for(let p=0;p<parts;p++)await store.put(`c_${id}_${p}`,{kind:'chunk',text:text.slice(p*CH,(p+1)*CH)});
@@ -403,6 +447,7 @@ V.materias=()=>{
  <div class="two"><div class="card"><h3>Adicionar material</h3><form id="fAdd">
   <label>Título<input id="aTit" placeholder="Ex.: Apostila — Unidade 2" maxlength="120"></label>
   <label>Arquivo: PDF, Word (.docx), .txt ou fotos das páginas<input type="file" id="aFile" accept=".pdf,.docx,.doc,.txt,.md,image/*" multiple></label>
+  <button type="button" class="btn drive" id="drvBtn"><svg viewBox="0 0 87.3 78" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>Importar do Google Drive</button>
   <label>ou cole o texto<textarea id="aTxt" rows="6" placeholder="Cole aqui o conteúdo da apostila, lei, slides…"></textarea></label>
   <button class="btn pri" id="aBtn">Salvar material</button><p class="status" id="aSt"></p></form></div>
  <div class="card"><h3>Materiais (${list.length})</h3>${list.length?`<ul class="mlist">${list.map(x=>`<li><div><b>${esc(x.titulo)}</b><span class="mute">${pages(x.chars)} · ${fmtD(x.criado)}</span></div><div class="acts"><button class="btn sm" data-go="resumos" data-mt="${esc(x.id)}">Resumir</button><button class="btn sm" data-go="questoes" data-mt="${esc(x.id)}">Questões</button><button class="btn sm ghost" data-ver="${esc(x.id)}">Ver</button><button class="btn sm ghost danger" data-del="${esc(x.id)}">Excluir</button></div></li>`).join('')}</ul>`:'<p class="empty">Nenhum material nesta matéria ainda.</p>'}<div id="verBox"></div></div></div></section>`};
@@ -543,6 +588,7 @@ document.addEventListener('click',async e=>{
  if(d.delmat){if(!armed(b))return;b.disabled=true;const id=d.delmat;
   try{for(const m of matsOf(id))await delMat(m);for(const r of S.resumos.filter(x=>x.materia===id))await store.del(r._k);for(const r of S.lotes.filter(x=>x.materia===id))await store.del(r._k);
    S.resumos=S.resumos.filter(x=>x.materia!==id);S.lotes=S.lotes.filter(x=>x.materia!==id);S.materias=S.materias.filter(x=>x.id!==id);delete S.stats[id];stDirty=true;flushStats();await saveMaterias();S.cur=null;toast('Matéria excluída')}catch(e){toast('Falha ao excluir')}render();return}
+ if(b.id==='drvBtn')return importarDrive(b);
  if(b.id==='gRes')return gerarResumo(b);
  if(b.id==='gQ')return gerarQuestoes(b);
  if(b.id==='gSim')return montarSim(b);
@@ -594,7 +640,7 @@ async function carregar(user){
   const st=await store.get('stats');S.stats=JSON.parse(JSON.stringify(st?.por||{}));
   const[a,b,c,d]=await Promise.all(['mat','resumo','lote','sim'].map(k=>store.list(k)));S.mats=srt(a);S.resumos=srt(b);S.lotes=srt(c);S.sims=srt(d)}
  catch(e){toast('Falha ao carregar os dados');console.error(e)}
- $('#sync').innerHTML=`<i></i><span class="who">${esc(user.email||'Conectado')}</span><button class="btn sm" id="sair">Sair</button>`;document.body.classList.add('logado');
+ $('#sync').innerHTML=`<i></i><span class="who">${esc(user.email||'Conectado')}</span><button class="btn sm" id="sair">Sair</button>`;document.body.classList.add('logado');preloadDrive();
  S.ready=true;render()}
 onAuthStateChanged(auth,u=>{if(u)carregar(u);else telaLogin()});
 }
