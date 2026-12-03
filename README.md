@@ -2,7 +2,7 @@
 
 App de estudos para o curso de formação: guarde os materiais de todas as matérias e gere resumos, questões e simulados com um clique.
 
-**Acesse:** https://SEU-USUARIO.github.io/caderno-cadete/
+**Acesse:** https://sdferraz123-png.github.io/caderno-do-cadete/
 
 ## O que ele faz
 
@@ -26,7 +26,7 @@ Cada usuário só acessa os próprios dados, conforme as regras do Firestore.
 
 ## Configuração
 
-O passo a passo completo está em [GUIA.md](GUIA.md).
+O app usa o projeto Firebase `caderno-do-cadete`.
 
 Resumo: crie um projeto no Firebase, ative o login com Google, o Firestore e o AI Logic, configure o App Check e cole os dados do projeto no começo do `index.html`.
 
